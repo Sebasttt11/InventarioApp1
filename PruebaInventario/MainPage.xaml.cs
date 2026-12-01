@@ -1,23 +1,48 @@
-﻿namespace PruebaInventario;
+﻿using PruebaInventario.Data.Models;
+using PruebaInventario.Dominio;
+using Microsoft.EntityFrameworkCore;
+
+namespace PruebaInventario;
 
 public partial class MainPage : ContentPage
 {
-	int count = 0;
+    public MainPage() => InitializeComponent();
 
-	public MainPage()
-	{
-		InitializeComponent();
-	}
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
 
-	private void OnCounterClicked(object? sender, EventArgs e)
-	{
-		count++;
+        if (Sesion.UsuarioActual == null)
+        {
+            await Shell.Current.GoToAsync("//login");
+            return;
+        }
 
-		if (count == 1)
-			CounterBtn.Text = $"Clicked {count} time";
-		else
-			CounterBtn.Text = $"Clicked {count} times";
+        BtnAgregar.IsVisible = Sesion.UsuarioActual.PuedeEditar;
+        // Title = $"Equipos - {Sesion.UsuarioActual.NombreUsuario} ({Sesion.UsuarioActual.Rol}) editar={Sesion.UsuarioActual.PuedeEditar}";
 
-		SemanticScreenReader.Announce(CounterBtn.Text);
-	}
+        try
+        {
+            using var db = new SistemaInventarioEscolarDbContext();
+            var equipos = await db.Equipos
+                .OrderBy(e => e.NumeroInventario)
+                .ToListAsync();
+            Lista.ItemsSource = equipos;
+            LblEstado.Text = equipos.Count + " equipos";
+        }
+        catch (Exception ex)
+        {
+            LblEstado.Text = "Error de conexion";
+            await DisplayAlert("Error", ex.Message, "OK");
+        }
+    }
+
+    private async void OnAgregarClicked(object? sender, EventArgs e)
+        => await Shell.Current.GoToAsync("agregar");
+
+    private async void OnSalirClicked(object? sender, EventArgs e)
+    {
+        Sesion.UsuarioActual = null;
+        await Shell.Current.GoToAsync("//login");
+    }
 }

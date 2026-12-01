@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PruebaInventario.RegistroPage"
+             Title="Crear cuenta">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="10" MaximumWidthRequest="420">
+            <Entry x:Name="TxtUsuario" Placeholder="Usuario (mínimo 3 caracteres)" />
+            <Entry x:Name="TxtPassword" Placeholder="Contraseña (mínimo 8)" IsPassword="True" />
+            <Entry x:Name="TxtConfirmar" Placeholder="Confirmar contraseña" IsPassword="True" />
+            <HorizontalStackLayout Spacing="8">
+                <Switch x:Name="SwAdmin" Toggled="OnAdminToggled" />
+                <Label Text="Solicitar rol de Administrador" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <VerticalStackLayout x:Name="PanelAdmin" IsVisible="False" Spacing="10">
+                <Label Text="Un administrador debe autorizar con sus datos:" TextColor="Gray" />
+                <Entry x:Name="TxtAdminUsuario" Placeholder="Usuario del administrador" />
+                <Entry x:Name="TxtAdminPassword" Placeholder="Contraseña del administrador" IsPassword="True" />
+            </VerticalStackLayout>
+            <Label x:Name="LblMensaje" TextColor="Red" />
+            <Button Text="Crear cuenta" Clicked="OnCrearClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

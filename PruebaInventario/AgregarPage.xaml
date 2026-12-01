@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PruebaInventario.AgregarPage"
+             Title="Agregar equipo">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Entry x:Name="TxtInventario" Placeholder="Número de inventario" />
+            <Picker x:Name="PickerTipo" Title="Tipo de equipo" />
+            <Entry x:Name="TxtMarca" Placeholder="Marca" />
+            <Entry x:Name="TxtModelo" Placeholder="Modelo" />
+            <Entry x:Name="TxtDepartamento" Placeholder="Departamento" />
+            <Entry x:Name="TxtResponsable" Placeholder="Responsable" />
+            <Button Text="Guardar" Clicked="OnGuardarClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
