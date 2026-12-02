@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PruebaInventario.Data.Models;
 
@@ -38,4 +39,10 @@ public partial class Equipos
     public virtual Usuarios? RegistradoPor { get; set; }
 
     public virtual TiposEquipo TipoEquipo { get; set; } = null!;
+    
+     [NotMapped]
+    public bool PuedeEditar { get; set; } = false;
+
+    [NotMapped]
+    public bool PuedeBorrar { get; set; } = false;
 }

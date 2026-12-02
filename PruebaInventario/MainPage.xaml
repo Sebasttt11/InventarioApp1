@@ -1,30 +1,118 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:PruebaInventario.Data.Models"
              x:Class="PruebaInventario.MainPage"
-             Title="Equipos">
-    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="10">
+             x:Name="PageRoot"
+             Title="Inventario"
+             BackgroundColor="{StaticResource PageBackground}">
+    <Grid Padding="20"
+          RowDefinitions="Auto,Auto,Auto,*"
+          RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Inventario escolar" Style="{StaticResource PageHeading}" />
+                <Label Text="{Binding UsuarioActual, StringFormat='Sesión de {0}'}"
+                       Style="{StaticResource SecondaryText}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1"
+                    Text="Salir"
+                    Style="{StaticResource ButtonSecondary}"
+                    Command="{Binding CerrarSesionCommand}"
+                    VerticalOptions="Center" />
+        </Grid>
 
-        <VerticalStackLayout Grid.Row="0" Spacing="8">
-            <Label x:Name="LblEstado" Text="Cargando..." />
-            <Button x:Name="BtnAgregar" Text="Agregar equipo" Clicked="OnAgregarClicked" />
-            <Button Text="Cerrar sesión" Clicked="OnSalirClicked" />
-        </VerticalStackLayout>
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Border Style="{StaticResource MetricCard}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Equipos registrados" Style="{StaticResource SecondaryText}" />
+                    <Label Text="{Binding TotalEquipos}" Style="{StaticResource MetricValue}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource MetricCard}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Equipos activos" Style="{StaticResource SecondaryText}" />
+                    <Label Text="{Binding EquiposActivos}" Style="{StaticResource MetricValue}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
 
-        <CollectionView x:Name="Lista" Grid.Row="1">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <VerticalStackLayout Padding="0,8">
-                        <Label Text="{Binding NumeroInventario}" FontAttributes="Bold" FontSize="16" />
-                        <Label Text="{Binding Marca}" />
-                        <Label Text="{Binding Modelo}" />
-                        <Label Text="{Binding Departamento}" TextColor="Gray" />
-                        <Label Text="{Binding Responsable}" TextColor="Gray" />
-                        <Label Text="{Binding Estado}" TextColor="DarkGreen" />
-                    </VerticalStackLayout>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <SearchBar Placeholder="Buscar por inventario, marca o tipo"
+                       Text="{Binding Buscar}" />
+            <Button Grid.Column="1"
+                    Text="Reportes"
+                    Style="{StaticResource ButtonSecondary}"
+                    Command="{Binding AbrirReportesCommand}" />
+            <Button Grid.Column="2"
+                    Text="+ Equipo"
+                    IsVisible="{Binding PuedeEditar}"
+                    Command="{Binding AgregarCommand}" />
+        </Grid>
 
+        <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="8">
+            <Label Text="{Binding Mensaje}"
+                   TextColor="{StaticResource Danger}"
+                   IsVisible="{Binding Mensaje, Converter={StaticResource StringNotEmptyConverter}}" />
+            <RefreshView Grid.Row="1"
+                         Command="{Binding CargarCommand}"
+                         IsRefreshing="{Binding EstaOcupado}">
+                <CollectionView ItemsSource="{Binding Equipos}"
+                                SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="24" Spacing="8" HorizontalOptions="Center">
+                            <Label Text="No se encontraron equipos."
+                                   FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Prueba otra búsqueda o agrega el primer equipo."
+                                   Style="{StaticResource SecondaryText}"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Equipos">
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding NumeroInventario}"
+                                               FontSize="17"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource Ink}" />
+                                        <Label Text="{Binding TipoEquipo.Nombre}"
+                                               Style="{StaticResource SecondaryText}" />
+                                        <Label Text="{Binding Marca, StringFormat='Marca: {0}'}"
+                                               Style="{StaticResource BodyText}" />
+                                        <Label Text="{Binding Modelo, StringFormat='Modelo: {0}'}"
+                                               Style="{StaticResource BodyText}" />
+                                        <Label Text="{Binding Departamento, StringFormat='Área: {0}'}"
+                                               Style="{StaticResource SecondaryText}" />
+                                        <Border Style="{StaticResource StatusBadge}">
+                                            <Label Text="{Binding Estado}"
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{StaticResource Success}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         Spacing="6"
+                                                         VerticalOptions="Center">
+                                        <Button Text="Editar"
+                                                Style="{StaticResource ButtonSecondary}"
+                                                IsVisible="{Binding PuedeEditar}"
+                                                Command="{Binding Source={x:Reference PageRoot}, Path=BindingContext.EditarCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        <Button Text="Eliminar"
+                                                Style="{StaticResource ButtonDanger}"
+                                                IsVisible="{Binding PuedeBorrar}"
+                                                Command="{Binding Source={x:Reference PageRoot}, Path=BindingContext.EliminarCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+        </Grid>
     </Grid>
 </ContentPage>

@@ -11,7 +11,13 @@ public static class FabricaUsuarios
 {
     public static Usuario Crear(string rol, string nombre, string hash)
     {
-        Usuario u = rol == "Administrador" ? new Administrador() : new UsuarioLectura();
+        Usuario u = rol switch
+        {
+            "Administrador" => new Administrador(),
+            "Tecnico" => new TecnicoInventario(),
+            "Lectura" => new UsuarioLectura(),
+            _ => throw new ArgumentException($"El rol '{rol}' no está reconocido.", nameof(rol))
+        };
         u.NombreUsuario = nombre;
         u.CargarHash(hash);
         return u;

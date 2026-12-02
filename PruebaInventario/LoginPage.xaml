@@ -2,15 +2,62 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="PruebaInventario.LoginPage"
-             Title="Iniciar sesión">
-    <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center"
-                         MaximumWidthRequest="420">
-        <Label Text="Inventario" FontSize="28" FontAttributes="Bold"
-               HorizontalOptions="Center" />
-        <Entry x:Name="TxtUsuario" Placeholder="Usuario" />
-        <Entry x:Name="TxtPassword" Placeholder="Contraseña" IsPassword="True" />
-        <Label x:Name="LblMensaje" TextColor="Red" />
-        <Button Text="Entrar" Clicked="OnEntrarClicked" />
-        <Button Text="Crear cuenta" Clicked="OnRegistroClicked" />
-    </VerticalStackLayout>
+             Title="Iniciar sesión"
+             BackgroundColor="#FFB1CFD2">
+    <ScrollView>
+        <Grid Padding="24" VerticalOptions="Center">
+            <VerticalStackLayout MaximumWidthRequest="460"
+                                 HorizontalOptions="Center"
+                                 Spacing="18">
+                <Border Style="{StaticResource BrandBadge}">
+                    <Label Text="IE"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           TextColor="Black"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center" />
+                </Border>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Inventario escolar"
+                           Style="{StaticResource PageHeading}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Control claro y sencillo de los recursos de tu institución."
+                           Style="{StaticResource SecondaryText}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="Bienvenido"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Ink}" />
+                        <Entry Placeholder="Nombre de usuario"
+                               Text="{Binding NombreUsuario}"
+                               ReturnType="Next"
+                               TextColor="{StaticResource Ink}"
+                               ClearButtonVisibility="WhileEditing" />
+                        <Entry Placeholder="Contraseña"
+                               Text="{Binding Password}"
+                               IsPassword="True"
+                               ReturnType="Go"
+                               TextColor="{StaticResource Ink}"
+                               ClearButtonVisibility="WhileEditing" />
+                        <Label Text="{Binding Mensaje}"
+                               TextColor="{StaticResource Danger}"
+                               IsVisible="{Binding Mensaje, Converter={StaticResource StringNotEmptyConverter}}" />
+                        <Button Text="Iniciar sesión"
+                                Command="{Binding EntrarCommand}"
+                                IsEnabled="{Binding EstaOcupado, Converter={StaticResource InverseBooleanConverter}}" />
+                        <ActivityIndicator IsRunning="{Binding EstaOcupado}"
+                                           IsVisible="{Binding EstaOcupado}"
+                                           Color="{StaticResource Primary}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Button Text="Crear una cuenta"
+                        Style="{StaticResource ButtonSecondary}"
+                        Command="{Binding AbrirRegistroCommand}" />
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
 </ContentPage>

@@ -7,5 +7,6 @@ public partial class AppShell : Shell
         InitializeComponent();
         Routing.RegisterRoute("agregar", typeof(AgregarPage));
         Routing.RegisterRoute("registro", typeof(RegistroPage));
+        Routing.RegisterRoute("reportes", typeof(ReportesPage));
     }
 }
