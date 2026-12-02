@@ -21,11 +21,6 @@
                     <Label Text="Inventario escolar"
                            Style="{StaticResource PageHeading}"
                            HorizontalTextAlignment="Center" />
-<<<<<<< HEAD
-=======
-                    
-                           
->>>>>>> 8d2abe8cb2cd89ece135aec92ca30f078108b13a
                 </VerticalStackLayout>
 
                 <Border Style="{StaticResource CardBorder}">
