@@ -2,16 +2,79 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="PruebaInventario.AgregarPage"
-             Title="Agregar equipo">
+             Title="{Binding Titulo}"
+             BackgroundColor="{StaticResource PageBackground}">
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10">
-            <Entry x:Name="TxtInventario" Placeholder="Número de inventario" />
-            <Picker x:Name="PickerTipo" Title="Tipo de equipo" />
-            <Entry x:Name="TxtMarca" Placeholder="Marca" />
-            <Entry x:Name="TxtModelo" Placeholder="Modelo" />
-            <Entry x:Name="TxtDepartamento" Placeholder="Departamento" />
-            <Entry x:Name="TxtResponsable" Placeholder="Responsable" />
-            <Button Text="Guardar" Clicked="OnGuardarClicked" />
+        <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="680">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding Titulo}" Style="{StaticResource PageHeading}" />
+                <Label Text="Completa la información del equipo. Los campos opcionales pueden quedar vacíos."
+                       Style="{StaticResource SecondaryText}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Identificación" Style="{StaticResource SectionHeading}" />
+                    <Entry Placeholder="Número de inventario *"
+                           Text="{Binding NumeroInventario}"
+                           MaxLength="50"
+                            TextColor="#FF010101"
+                           ClearButtonVisibility="WhileEditing" />
+                    <Picker Title="Tipo de equipo *"
+                            ItemsSource="{Binding TiposEquipo}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            TextColor="#FF010101"
+                            SelectedItem="{Binding TipoSeleccionado}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Entry Placeholder="Marca" TextColor="#FF010101" Text="{Binding Marca}" MaxLength="50" />
+                        <Entry Grid.Column="1" TextColor="#FF010101" Placeholder="Modelo" Text="{Binding Modelo}" MaxLength="50" />
+                    </Grid>
+                    <Entry Placeholder="Número de serie"
+                           Text="{Binding NumeroSerie}"
+                           TextColor="#FF010101"
+                           MaxLength="50" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Asignación y ubicación" Style="{StaticResource SectionHeading}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Entry Placeholder="Departamento" TextColor="#FF010101" Text="{Binding Departamento}" MaxLength="100" />
+                        <Entry Grid.Column="1" TextColor="#FF010101" Placeholder="Responsable" Text="{Binding Responsable}" MaxLength="100" />
+                    </Grid>
+                    <Entry Placeholder="Ubicación"
+                           Text="{Binding Ubicacion}"
+                           TextColor="#FF010101"
+                           MaxLength="100" />
+                    <Entry Placeholder="Estado (por ejemplo: Activo)"
+                           Text="{Binding Estado}"
+                           TextColor="#FF010101"
+                           MaxLength="50" />
+                    <Editor Placeholder="Observaciones"
+                            Text="{Binding Observaciones}"
+                            TextColor="#FF010101"
+                            MaxLength="300"
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="90" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding Mensaje}"
+                   TextColor="{StaticResource Danger}"
+                   IsVisible="{Binding Mensaje, Converter={StaticResource StringNotEmptyConverter}}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="Guardar equipo"
+                        Command="{Binding GuardarCommand}"
+                        IsEnabled="{Binding EstaOcupado, Converter={StaticResource InverseBooleanConverter}}" />
+                <Button Grid.Column="1"
+                        Text="Cancelar"
+                        Style="{StaticResource ButtonSecondary}"
+                        Command="{Binding CancelarCommand}" />
+            </Grid>
+            <ActivityIndicator IsRunning="{Binding EstaOcupado}"
+                               IsVisible="{Binding EstaOcupado}"
+                               Color="{StaticResource Primary}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

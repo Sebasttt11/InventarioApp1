@@ -1,15 +1,36 @@
 ﻿using PruebaInventario.Data.Models;
 using PruebaInventario.Dominio;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace PruebaInventario;
 
 public partial class RegistroPage : ContentPage
 {
+    private bool _primerUsuario;
+
     public RegistroPage() => InitializeComponent();
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        try
+        {
+            using var db = new SistemaInventarioEscolarDbContext();
+            _primerUsuario = !await db.Usuarios.AnyAsync();
+            SwAdmin.IsToggled = _primerUsuario;
+            SwAdmin.IsEnabled = !_primerUsuario;
+            LblPrimerUsuario.IsVisible = _primerUsuario;
+            PanelAdmin.IsVisible = SwAdmin.IsToggled && !_primerUsuario;
+        }
+        catch (Exception ex)
+        {
+            LblMensaje.Text = $"No se pudo verificar el registro inicial: {ex.Message}";
+        }
+    }
+
     private void OnAdminToggled(object? sender, ToggledEventArgs e)
-        => PanelAdmin.IsVisible = e.Value;
+        => PanelAdmin.IsVisible = e.Value && !_primerUsuario;
 
     private async void OnCrearClicked(object? sender, EventArgs e)
     {
@@ -30,6 +51,7 @@ public partial class RegistroPage : ContentPage
         try
         {
             using var db = new SistemaInventarioEscolarDbContext();
+            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             if (await db.Usuarios.AnyAsync(u => u.NombreUsuario == nombre))
             {
@@ -37,8 +59,8 @@ public partial class RegistroPage : ContentPage
                 return;
             }
 
-            // Si pide ser administrador, un administrador real debe autorizar
-            if (SwAdmin.IsToggled)
+            bool primerUsuario = !await db.Usuarios.AnyAsync();
+            if (SwAdmin.IsToggled && !primerUsuario)
             {
                 string adminNombre = (TxtAdminUsuario.Text ?? "").Trim().ToLower();
                 var admin = await db.Usuarios.FirstOrDefaultAsync(u =>
@@ -55,7 +77,9 @@ public partial class RegistroPage : ContentPage
                 }
             }
 
-            Usuario nuevo = SwAdmin.IsToggled ? new Administrador() : new UsuarioLectura();
+            Usuario nuevo = SwAdmin.IsToggled || primerUsuario
+                ? new Administrador()
+                : new UsuarioLectura();
             nuevo.NombreUsuario = nombre;      // valida: mínimo 3 caracteres
             nuevo.EstablecerPassword(pass);    // valida: mínimo 8 y la cifra
 
@@ -66,8 +90,9 @@ public partial class RegistroPage : ContentPage
                 Rol = nuevo.Rol
             });
             await db.SaveChangesAsync();
+            await transaction.CommitAsync();
 
-            await DisplayAlert("Listo", "Cuenta creada como " + nuevo.Rol + ".", "OK");
+            await DisplayAlertAsync("Listo", "Cuenta creada como " + nuevo.Rol + ".", "OK");
             await Shell.Current.GoToAsync("..");
         }
         catch (ArgumentException ex)
@@ -77,7 +102,7 @@ public partial class RegistroPage : ContentPage
         catch (Exception ex)
         {
             LblMensaje.Text = "Error de conexion";
-            await DisplayAlert("Error", ex.Message, "OK");
+            await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 }
